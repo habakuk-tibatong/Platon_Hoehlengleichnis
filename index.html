@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platons Höhlengleichnis – Interaktive Texterschließung</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Merriweather für Originalzitate -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3D5774',      /* Dunkelblau / Schiefer */
+                        primaryDark: '#2B3E54',
+                        accent: '#EF7D00',       /* Orange */
+                        accentHover: '#D66F00',
+                        secondary: '#58AEBA',    /* Türkis */
+                        secondaryLight: '#E8F5F7',
+                        bgLight: '#F4F7F9',      /* Augenfreundlicher Hintergrund */
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #F4F7F9;
+            color: #1E293B;
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Sanfte Übergänge */
+        .transition-all-300 {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Pulsierender Hotspot in SVG */
+        @keyframes pulseRing {
+            0% { transform: scale(0.95); opacity: 0.9; }
+            50% { transform: scale(1.25); opacity: 0.3; }
+            100% { transform: scale(0.95); opacity: 0.9; }
+        }
+        .hotspot-pulse {
+            transform-origin: center;
+            transform-box: fill-box;
+            animation: pulseRing 2.2s infinite ease-in-out;
+        }
+
+        /* Feuerflackern Animation */
+        @keyframes flicker {
+            0%, 100% { transform: scaleY(1) skewX(0deg); opacity: 0.9; }
+            25% { transform: scaleY(1.06) skewX(2deg); opacity: 1; }
+            50% { transform: scaleY(0.95) skewX(-2deg); opacity: 0.85; }
+            75% { transform: scaleY(1.04) skewX(1deg); opacity: 0.95; }
+        }
+        .fire-flame {
+            transform-origin: bottom center;
+            transform-box: fill-box;
+            animation: flicker 1.8s infinite alternate ease-in-out;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #E2E8F0;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94A3B8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3D5774;
+        }
+
+        /* Druckansicht für Erkenntnis-Pass */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #certificate-printable, #certificate-printable * {
+                visibility: visible;
+            }
+            #certificate-printable {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-shadow: none !important;
+                border: 2px solid #3D5774 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ================= TOP NAVIGATION & FORTSCHRITT ================= -->
+    <header class="bg-primary text-white shadow-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <!-- Titel & Untertitel -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-accent flex items-center justify-center shadow-inner shrink-0">
+                        <!-- Kleines Sonnen/Höhlen-Icon -->
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="4"></circle>
+                            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold tracking-tight leading-tight">Platons Höhlengleichnis</h1>
+                        <p class="text-xs text-slate-200">Politeia VII, 514a–517a • Interaktive Texterschließung (11. Jgst.)</p>
+                    </div>
+                </div>
+
+                <!-- Rechts: Erkenntnis-Punkte & Originaltext-Button -->
+                <div class="flex items-center justify-between md:justify-end gap-3">
+                    <!-- Erkenntnis-Zähler -->
+                    <div class="bg-primaryDark/80 border border-white/15 px-3.5 py-1.5 rounded-xl flex items-center gap-2" title="Gesammelte Erkenntnispunkte">
+                        <span class="text-accent font-bold text-base">✦</span>
+                        <span class="text-xs uppercase tracking-wider text-slate-300 hidden sm:inline">Erkenntnis:</span>
+                        <span id="score-display" class="font-bold text-sm sm:text-base text-white">0 / 21</span>
+                    </div>
+
+                    <!-- Button: Originaltext einblenden -->
+                    <button onclick="toggleTextDrawer()" class="bg-secondary hover:bg-[#499aa5] text-white font-medium text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow transition-all-300 flex items-center gap-2 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                        </svg>
+                        <span>Originaltext (Z. 1–125)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4-Stufen-Navigationsleiste -->
+            <nav class="mt-3 pt-2.5 border-t border-white/15 grid grid-cols-2 lg:grid-cols-5 gap-2" aria-label="Lernstationen">
+                <button onclick="switchLevel(1)" id="nav-btn-1" class="level-nav-btn text-left px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all-300 flex items-center justify-between bg-white text-primary shadow-sm">
+                    <span class="truncate"><strong class="text-accent mr-1">1.</strong> Architektur der Höhle</span>
+                    <span id="nav-check-1" class="ml-1.5 text-xs opacity-60">0/6</span>
+                </button>
+                <button onclick="switchLevel(2)" id="nav-btn-2" class="level-nav-btn text-left px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all-300 flex items-center justify-between bg-primaryDark/60 text-slate-200 hover:bg-primaryDark">
+                    <span class="truncate"><strong class="text-secondary mr-1">2.</strong> Weg ans Licht</span>
+                    <span id="nav-check-2" class="ml-1.5 text-xs opacity-60">0/6</span>
+                </button>
+                <button onclick="switchLevel(3)" id="nav-btn-3" class="level-nav-btn text-left px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all-300 flex items-center justify-between bg-primaryDark/60 text-slate-200 hover:bg-primaryDark">
+                    <span class="truncate"><strong class="text-secondary mr-1">3.</strong> Bild & Begriff</span>
+                    <span id="nav-check-3" class="ml-1.5 text-xs opacity-60">0/6</span>
+                </button>
+                <button onclick="switchLevel(4)" id="nav-btn-4" class="level-nav-btn text-left px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all-300 flex items-center justify-between bg-primaryDark/60 text-slate-200 hover:bg-primaryDark">
+                    <span class="truncate"><strong class="text-secondary mr-1">4.</strong> Rückkehr & Dilemma</span>
+                    <span id="nav-check-4" class="ml-1.5 text-xs opacity-60">0/3</span>
+                </button>
+                <button onclick="switchLevel(5)" id="nav-btn-5" class="level-nav-btn col-span-2 lg:col-span-1 text-left px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all-300 flex items-center justify-between bg-accent/90 text-white hover:bg-accent">
+                    <span class="truncate font-semibold">★ Erkenntnis-Pass</span>
+                    <span class="text-xs">Sicherung</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ================= GLOBALES FEEDBACK-BANNER (Ersetzt alert) ================= -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 max-w-md w-[calc(100%-2.5rem)] pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- ================= HAUPTBEREICH ================= -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- =====================================================================
+             LEVEL 1: DIE ARCHITEKTUR DER HÖHLE (Z. 1–39)
+        ====================================================================== -->
+        <section id="level-1" class="level-section space-y-6">
+            <!-- Einführungskarte -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondaryLight text-primary text-xs font-semibold mb-2">
+                        Station 1 • Textgrundlage: Z. 1–39
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-primary">Die Architektur der Höhle rekonstruieren</h2>
+                    <p class="text-sm sm:text-base text-slate-600 mt-1">
+                        Sokrates entwirft für Glaukon ein außergewöhnliches Gedankenexperiment. Klicken Sie auf die <strong>6 nummerierten Punkte</strong> in der Illustration (oder wählen Sie eine Station rechts aus) und ordnen Sie ihr den passenden Textbefund zu.
+                    </p>
+                </div>
+                <button onclick="openTextAtLine(1)" class="shrink-0 self-start md:self-center text-xs font-semibold text-primary bg-slate-100 hover:bg-slate-200 px-3.5 py-2 rounded-xl transition-all-300">
+                    Textabschnitt Z. 1–39 lesen →
+                </button>
+            </div>
+
+            <!-- Interaktiver Split-Bereich: SVG Links, Aufgabenkarte Rechts -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- SVG Illustration (7 Spalten) -->
+                <div class="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Interaktiver Querschnitt der Höhle</span>
+                        <span id="l1-progress-badge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-primary">0 von 6 Bereichen erschlossen</span>
+                    </div>
+
+                    <div class="w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-900">
+                        <svg viewBox="0 0 800 470" class="w-full h-auto block select-none" role="img" aria-label="Querschnitt von Platons Höhle und der Außenwelt">
+                            <defs>
+                                <!-- Himmel Außenwelt -->
+                                <linearGradient id="skyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#58AEBA"/>
+                                    <stop offset="60%" stop-color="#A8DCE3"/>
+                                    <stop offset="100%" stop-color="#FEF3C7"/>
+                                </linearGradient>
+                                <!-- Höhleninneres -->
+                                <linearGradient id="caveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                    <stop offset="0%" stop-color="#1E293B"/>
+                                    <stop offset="55%" stop-color="#334155"/>
+                                    <stop offset="100%" stop-color="#475569"/>
+                                </linearGradient>
+                                <!-- Feuerschein -->
+                                <radialGradient id="fireGlow" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0%" stop-color="#EF7D00" stop-opacity="0.75"/>
+                                    <stop offset="55%" stop-color="#F59E0B" stop-opacity="0.25"/>
+                                    <stop offset="100%" stop-color="#EF7D00" stop-opacity="0"/>
+                                </radialGradient>
+                                <!-- Sonnenstrahlen -->
+                                <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0%" stop-color="#FDE047" stop-opacity="0.95"/>
+                                    <stop offset="50%" stop-color="#EF7D00" stop-opacity="0.35"/>
+                                    <stop offset="100%" stop-color="#FEF08A" stop-opacity="0"/>
+                                </radialGradient>
+                            </defs>
+
+                            <!-- Hintergrund: Links/Unten Höhle, Rechts/Oben Außenwelt -->
+                            <rect x="0" y="0" width="800" height="470" fill="url(#caveGrad)"/>
+                            
+                            <!-- Außenwelt Bereich (rechts oben) -->
+                            <polygon points="480,0 800,0 800,260 540,260" fill="url(#skyGrad)"/>
+                            <!-- Wiese & See Außenwelt -->
+                            <path d="M 520 260 Q 650 245 800 255 L 800 310 L 500 310 Z" fill="#4D7C0F"/>
+                            <!-- Wasserfläche für Spiegelungen -->
+                            <ellipse cx="645" cy="272" rx="58" ry="12" fill="#38BDF8" opacity="0.85"/>
+                            <!-- Baum & Vogel in Außenwelt -->
+                            <rect x="720" y="210" width="8" height="45" fill="#78350F"/>
+                            <circle cx="724" cy="200" r="22" fill="#15803D"/>
+                            <!-- Sonne -->
+                            <circle cx="735" cy="65" r="55" fill="url(#sunGlow)"/>
+                            <circle cx="735" cy="65" r="22" fill="#FACC15" stroke="#EF7D00" stroke-width="2"/>
+
+                            <!-- Felsformationen & steiler Aufgang -->
+                            <!-- Felsdecke Höhle -->
+                            <path d="M 0 0 L 510 0 L 470 90 L 380 125 L 220 140 L 60 175 L 0 190 Z" fill="#0F172A"/>
+                            <!-- Felsboden & holpriger steiler Aufgang -->
+                            <path d="M 0 470 L 0 180 L 45 180 L 45 415 L 315 415 L 315 360 L 440 360 L 535 260 L 800 260 L 800 470 Z" fill="#1E293B" stroke="#0F172A" stroke-width="3"/>
+                            <!-- Stufen / Holpriger Weg -->
+                            <path d="M 440 360 L 460 340 L 475 335 L 495 310 L 512 300 L 535 260" fill="none" stroke="#94A3B8" stroke-width="4" stroke-dasharray="6,4"/>
+
+                            <!-- Feuerschein-Kegel -->
+                            <circle cx="400" cy="270" r="130" fill="url(#fireGlow)"/>
+                            <!-- Projektionskegel des Lichts auf die linke Wand -->
+                            <polygon points="400,275 45,210 45,395" fill="#F59E0B" opacity="0.11"/>
+
+                            <!-- Feuer (rechts auf erhöhter Ebene) -->
+                            <g transform="translate(385, 255)">
+                                <!-- Holzscheite -->
+                                <rect x="0" y="38" width="32" height="7" rx="3" fill="#78350F" transform="rotate(12 16 41)"/>
+                                <rect x="2" y="38" width="32" height="7" rx="3" fill="#92400E" transform="rotate(-14 16 41)"/>
+                                <!-- Flammen -->
+                                <path class="fire-flame" d="M16 2 C25 16 32 26 24 39 C20 42 12 42 8 39 C0 26 7 16 16 2 Z" fill="#EF7D00"/>
+                                <path class="fire-flame" d="M16 12 C21 21 24 28 19 37 C17 39 14 39 12 37 C8 28 11 21 16 12 Z" fill="#FDE047"/>
+                            </g>
+
+                            <!-- Niedere Mauer (Gaukler-Schranke) -->
+                            <rect x="285" y="315" width="24" height="100" rx="3" fill="#64748B" stroke="#334155" stroke-width="2"/>
+                            <!-- Mauersteine angedeutet -->
+                            <line x1="285" y1="340" x2="309" y2="340" stroke="#334155" stroke-width="2"/>
+                            <line x1="285" y1="365" x2="309" y2="365" stroke="#334155" stroke-width="2"/>
+                            <line x1="285" y1="390" x2="309" y2="390" stroke="#334155" stroke-width="2"/>
+
+                            <!-- Vorübergehende Träger hinter der Mauer mit Statuen/Gefäßen -->
+                            <g transform="translate(314, 265)">
+                                <!-- Träger 1 -->
+                                <circle cx="14" cy="42" r="7" fill="#94A3B8"/>
+                                <path d="M 6 52 L 22 52 L 20 85 L 8 85 Z" fill="#64748B"/>
+                                <!-- Getragene Statue (Pferd/Figur über der Mauer) -->
+                                <path d="M 8 28 L 22 28 L 24 14 L 18 8 L 12 12 L 10 20 Z" fill="#E2E8F0" stroke="#475569" stroke-width="1.5"/>
+                                <line x1="14" y1="28" x2="14" y2="45" stroke="#CBD5E1" stroke-width="2.5"/>
+                                
+                                <!-- Träger 2 mit Gefäß (Amphore) -->
+                                <circle cx="42" cy="45" r="7" fill="#94A3B8"/>
+                                <path d="M 34 55 L 50 55 L 48 85 L 36 85 Z" fill="#64748B"/>
+                                <ellipse cx="42" cy="22" rx="8" ry="11" fill="#FDBA74" stroke="#9A3412" stroke-width="1.5"/>
+                                <rect x="39" y="8" width="6" height="4" fill="#FDBA74"/>
+                                <line x1="42" y1="33" x2="42" y2="48" stroke="#CBD5E1" stroke-width="2.5"/>
+                            </g>
+
+                            <!-- Gefesselte Gefangene (blicken starr nach links zur Wand) -->
+                            <g transform="translate(155, 345)">
+                                <!-- Sitzbank/Felsabsatz -->
+                                <rect x="-10" y="38" width="65" height="32" rx="4" fill="#334155"/>
+                                <!-- Gefangener 1 -->
+                                <circle cx="12" cy="12" r="9" fill="#CBD5E1"/>
+                                <path d="M 4 23 L 22 23 L 24 45 L 2 45 Z" fill="#58AEBA"/>
+                                <!-- Beine -->
+                                <path d="M 4 45 L -8 65" stroke="#CBD5E1" stroke-width="5" stroke-linecap="round"/>
+                                <!-- Fesseln an Hals & Schenkeln -->
+                                <rect x="5" y="19" width="14" height="4" rx="2" fill="#EF7D00"/>
+                                <circle cx="-4" cy="58" r="4" fill="none" stroke="#EF7D00" stroke-width="2.5"/>
+
+                                <!-- Gefangener 2 (dahinter versetzt) -->
+                                <circle cx="34" cy="14" r="9" fill="#94A3B8"/>
+                                <path d="M 26 25 L 44 25 L 46 45 L 24 45 Z" fill="#3D5774"/>
+                                <rect x="27" y="21" width="14" height="4" rx="2" fill="#EF7D00"/>
+                            </g>
+
+                            <!-- Schatten auf der linken Höhlenwand -->
+                            <g opacity="0.85">
+                                <!-- Schatten der Statue -->
+                                <path d="M 47 265 L 65 265 L 68 242 L 58 232 L 50 238 L 48 252 Z" fill="#090D16"/>
+                                <!-- Schatten der Amphore -->
+                                <ellipse cx="56" cy="312" rx="11" ry="16" fill="#090D16"/>
+                                <!-- Schallwellen (Widerhall von der Wand) -->
+                                <path d="M 68 282 Q 76 290 68 298" fill="none" stroke="#58AEBA" stroke-width="2" stroke-linecap="round"/>
+                                <path d="M 74 277 Q 85 290 74 303" fill="none" stroke="#58AEBA" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+                            </g>
+
+                            <!-- Beschriftung im Bild -->
+                            <text x="55" y="165" fill="#94A3B8" font-size="11" font-weight="600">HÖHLENWAND</text>
+                            <text x="580" y="35" fill="#1E293B" font-size="12" font-weight="700">AUSSENWELT (LICHT)</text>
+
+                            <!-- ================= 6 INTERAKTIVE HOTSPOTS ================= -->
+                            <!-- Hotspot 1: Gefesselte Menschen (x=175, y=355) -->
+                            <g class="cursor-pointer hotspot-group" onclick="selectHotspot(1)" id="hs-svg-1">
+                                <circle cx="175" cy="355" r="20" fill="#EF7D00" class="hotspot-pulse"/>
+                                <circle cx="175" cy="355" r="15" fill="#3D5774" stroke="#FFFFFF" stroke-width="2.5" id="hs-circle-1"/>
+                                <text x="175" y="360" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="bold">1</text>
+                            </g>
+
+                            <!-- Hotspot 2: Feuer im Rücken (x=401, y=275) -->
+                            <g class="cursor-pointer hotspot-group" onclick="selectHotspot(2)" id="hs-svg-2">
+                                <circle cx="401" cy="275" r="20" fill="#EF7D00" class="hotspot-pulse"/>
+                                <circle cx="401" cy="275" r="15" fill="#3D5774" stroke="#FFFFFF" stroke-width="2.5" id="hs-circle-2"/>
+                                <text x="401" y="280" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="bold">2</text>
+                            </g>
+
+                            <!-- Hotspot 3: Niedere Mauer (x=297, y=365) -->
+                            <g class="cursor-pointer hotspot-group" onclick="selectHotspot(3)" id="hs-svg-3">
+                                <circle cx="297" cy="365" r="20" fill="#EF7D00" class="hotspot-pulse"/>
+                                <circle cx="297" cy="365" r="15" fill="#3D5774" stroke="#FFFFFF" stroke-width="2.5" id="hs-circle-3"/>
+                                <text x="297" y="370" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="bold">3</text>
+                            </g>
+
+                            <!-- Hotspot 4: Vorübergehende mit Statuen & Gefäßen (x=342, y=282) -->
+                            <g class="cursor-pointer hotspot-group" onclick="selectHotspot(4)" id="hs-svg-4">
+                                <circle cx="342" cy="282" r="20" fill="#EF7D00" class="hotspot-pulse"/>
+                                <circle cx="342" cy="282" r="15" fill="#3D5774" stroke="#FFFFFF" stroke-width="2.5" id="hs-circle-4"/>
+                                <text x="342" y="287" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="bold">4</text>
+                            </g>
+
+                            <!-- Hotspot 5: Schatten & Widerhall an der Wand (x=58, y=285) -->
+                            <g class="cursor-pointer hotspot-group" onclick="selectHotspot(5)" id="hs-svg-5">
+                                <circle cx="58" cy="285" r="20" fill="#EF7D00" class="hotspot-pulse"/>
+                                <circle cx="58" cy="285" r="15" fill="#3D5774" stroke="#FFFFFF" stroke-width="2.5" id="hs-circle-5"/>
+                                <text x="58" y="290" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="bold">5</text>
+                            </g>
+
+                            <!-- Hotspot 6: Steiler, holpriger Aufgang zur Sonne (x=500, y=295) -->
+                            <g class="cursor-pointer hotspot-group" onclick="selectHotspot(6)" id="hs-svg-6">
+                                <circle cx="500" cy="295" r="20" fill="#EF7D00" class="hotspot-pulse"/>
+                                <circle cx="500" cy="295" r="15" fill="#3D5774" stroke="#FFFFFF" stroke-width="2.5" id="hs-circle-6"/>
+                                <text x="500" y="300" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="bold">6</text>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <!-- Schnellauswahl-Buttons unter der Grafik für Barrierefreiheit / Mobilgeräte -->
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        <span class="text-xs text-slate-500 self-center mr-1">Direktwahl:</span>
+                        <button onclick="selectHotspot(1)" id="hs-pill-1" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-primary text-white">1. Gefesselte</button>
+                        <button onclick="selectHotspot(2)" id="hs-pill-2" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">2. Feuer</button>
+                        <button onclick="selectHotspot(3)" id="hs-pill-3" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">3. Mauer</button>
+                        <button onclick="selectHotspot(4)" id="hs-pill-4" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">4. Träger & Statuen</button>
+                        <button onclick="selectHotspot(5)" id="hs-pill-5" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">5. Schatten & Echo</button>
+                        <button onclick="selectHotspot(6)" id="hs-pill-6" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">6. Aufgang & Sonne</button>
+                    </div>
+                </div>
+
+                <!-- Aufgabenpanel Rechts (5 Spalten) -->
+                <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between min-h-[420px]">
+                    <div id="l1-card-content">
+                        <!-- Wird dynamisch per JS gefüllt -->
+                    </div>
+
+                    <!-- Navigationsfooter innerhalb Level 1 -->
+                    <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+                        <button onclick="prevHotspot()" class="text-xs sm:text-sm font-medium text-slate-600 hover:text-primary px-3 py-2 rounded-xl hover:bg-slate-100 transition-all-300">
+                            ← Vorheriger Punkt
+                        </button>
+                        <button id="l1-next-btn" onclick="nextHotspot()" class="text-xs sm:text-sm font-semibold bg-primary hover:bg-primaryDark text-white px-4 py-2 rounded-xl shadow-sm transition-all-300">
+                            Nächster Punkt →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             LEVEL 2: DER WEG ANS LICHT (Z. 40–93)
+        ====================================================================== -->
+        <section id="level-2" class="level-section hidden space-y-6">
+            <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondaryLight text-primary text-xs font-semibold mb-2">
+                        Station 2 • Textgrundlage: Z. 40–93
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-primary">Der Weg ans Licht: Schmerz und schrittweise Gewöhnung</h2>
+                    <p class="text-sm sm:text-base text-slate-600 mt-1">
+                        Ein Gefangener wird entfesselt und den steilen Gang hinauf ans Sonnenlicht geschleppt. Rekonstruieren Sie den Prozess der Erkenntnisgewöhnung und überprüfen Sie die Textbelege.
+                    </p>
+                </div>
+                <button onclick="openTextAtLine(40)" class="shrink-0 self-start md:self-center text-xs font-semibold text-primary bg-slate-100 hover:bg-slate-200 px-3.5 py-2 rounded-xl transition-all-300">
+                    Textabschnitt Z. 40–93 lesen →
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Aufgabe 2A: Reihenfolge der Gewöhnung (Z. 71–83) -->
+                <div class="lg:col-span-6 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h3 class="text-lg font-bold text-primary">Aufgabe 2A: Stufen der Gewöhnung (Z. 71–83)</h3>
+                            <span id="l2a-badge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">Offen</span>
+                        </div>
+                        <p class="text-sm text-slate-600 mb-4">
+                            In der Außenwelt kann der Befreite nicht sofort in die Sonne blicken. Bringen Sie die <strong>5 Wahrnehmungsstufen</strong> mithilfe der Pfeiltasten in die exakte Reihenfolge des Textes (von oben nach unten):
+                        </p>
+
+                        <div id="l2-sortable-list" class="space-y-2.5">
+                            <!-- Wird per JS gerendert -->
+                        </div>
+                    </div>
+
+                    <div class="mt-5 pt-4 border-t border-slate-100">
+                        <div id="l2a-feedback" class="hidden mb-3 p-3.5 rounded-xl text-sm"></div>
+                        <div class="flex items-center justify-between gap-3">
+                            <button onclick="resetLevel2Order()" class="text-xs font-medium text-slate-500 hover:text-primary px-3 py-2 rounded-xl hover:bg-slate-100">
+                                Zurücksetzen
+                            </button>
+                            <button onclick="checkLevel2Order()" class="bg-accent hover:bg-accentHover text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm transition-all-300 cursor-pointer">
+                                Reihenfolge prüfen
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Aufgabe 2B: Textdetektiv-Quiz (Z. 42–60 & Z. 84–93) -->
+                <div class="lg:col-span-6 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <h3 class="text-lg font-bold text-primary">Aufgabe 2B: Textdetektiv-Analyse</h3>
+                            <span id="l2b-badge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">0 / 2 gelöst</span>
+                        </div>
+                        <p class="text-sm text-slate-600 mb-4">
+                            Beantworten Sie beide Leitfragen präzise auf Grundlage von Sokrates' Argumentation:
+                        </p>
+
+                        <!-- Frage 1 -->
+                        <div class="mb-5 p-4 rounded-xl bg-bgLight border border-slate-200/80">
+                            <p class="text-sm font-bold text-primary mb-2">
+                                1. Warum will der Entfesselte beim Anblick der Statuen und des Feuers zunächst umkehren (Z. 42–60)?
+                            </p>
+                            <div class="space-y-2" id="l2-q1-options">
+                                <!-- Optionen per JS -->
+                            </div>
+                            <div id="l2-q1-fb" class="hidden mt-2.5 text-xs p-2.5 rounded-lg"></div>
+                        </div>
+
+                        <!-- Frage 2 -->
+                        <div class="p-4 rounded-xl bg-bgLight border border-slate-200/80">
+                            <p class="text-sm font-bold text-primary mb-2">
+                                2. Zu welcher Einsicht gelangt der Befreite zuletzt über die Sonne (Z. 84–87)?
+                            </p>
+                            <div class="space-y-2" id="l2-q2-options">
+                                <!-- Optionen per JS -->
+                            </div>
+                            <div id="l2-q2-fb" class="hidden mt-2.5 text-xs p-2.5 rounded-lg"></div>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 pt-4 border-t border-slate-100 flex justify-end">
+                        <button onclick="switchLevel(3)" class="bg-primary hover:bg-primaryDark text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm transition-all-300">
+                            Weiter zu Station 3: Bild & Begriff →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             LEVEL 3: VOM BILD ZUM BEGRIFF – DEUTUNG (Z. 1–93 / 517a-b)
+        ====================================================================== -->
+        <section id="level-3" class="level-section hidden space-y-6">
+            <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondaryLight text-primary text-xs font-semibold mb-2">
+                        Station 3 • Philosophische Deutung (Bildebene → Sachebene)
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-primary">Vom Bild zum Begriff: Platons Erkenntnis- und Ideenlehre</h2>
+                    <p class="text-sm sm:text-base text-slate-600 mt-1">
+                        Ein Gleichnis überträgt anschauliche Bilder auf abstrakte philosophische Zusammenhänge. Wählen Sie links einen <strong>philosophischen Begriff (Sachebene)</strong> aus und ordnen Sie ihn rechts dem passenden <strong>Element des Gleichnisses (Bildebene)</strong> zu.
+                    </p>
+                </div>
+                <button onclick="toggleTextLupe()" class="shrink-0 self-start md:self-center text-xs font-semibold text-accent bg-orange-50 border border-orange-200 hover:bg-orange-100 px-3.5 py-2 rounded-xl transition-all-300 flex items-center gap-1.5">
+                    <span>🔍</span>
+                    <span id="lupe-btn-text">Textlupe (Hinweise einblenden)</span>
+                </button>
+            </div>
+
+            <!-- Hinweis-Box (Textlupe) -->
+            <div id="textlupe-box" class="hidden bg-orange-50 border border-orange-200 rounded-2xl p-4 text-sm text-slate-700">
+                <strong class="text-accent">Philosophische Deutungshilfe:</strong> Platon unterscheidet zwei Bereiche der Wirklichkeit: die <em>sichtbare Welt</em> des Werdens und Vergehens (wahrnehmbar durch unsere Sinne, Gegenstand bloßer Meinungen / <em>Doxa</em>) und die <em>denkbare (intelligible) Welt der Ideen</em> (unveränderlich, wahrhaft seiend, erfassbar durch Vernunft / <em>Episteme</em>). Das oberste Prinzip dieser Ideenwelt ist die <em>Idee des Guten</em>.
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- Linke Spalte: Begriffs-Pool (Sachebene) -->
+                <div class="lg:col-span-5 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-base font-bold text-primary">1. Sachebene (Begriffe wählen)</h3>
+                        <span id="l3-badge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-primary">0 / 6 zugeordnet</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3">Klicken Sie auf einen Begriff und anschließend rechts auf das passende Bild-Element:</p>
+                    
+                    <div id="l3-concepts-pool" class="space-y-2.5">
+                        <!-- Begriffe per JS -->
+                    </div>
+                </div>
+
+                <!-- Rechte Spalte: Bildebene-Slots -->
+                <div class="lg:col-span-7 bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                    <h3 class="text-base font-bold text-primary mb-3">2. Bildebene im Höhlengleichnis</h3>
+                    <div id="l3-targets-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Zielkarten per JS -->
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+                        <span class="text-xs text-slate-500">Alle 6 Paare verknüpft?</span>
+                        <button onclick="switchLevel(4)" class="bg-primary hover:bg-primaryDark text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-sm transition-all-300">
+                            Weiter zu Station 4: Rückkehr & Dilemma →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             LEVEL 4: DIE RÜCKKEHR IN DIE HÖHLE (Z. 94–125)
+        ====================================================================== -->
+        <section id="level-4" class="level-section hidden space-y-6">
+            <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondaryLight text-primary text-xs font-semibold mb-2">
+                        Station 4 • Textgrundlage: Z. 94–125
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-primary">Die Rückkehr in die Höhle: Szenario & Perspektivwechsel</h2>
+                    <p class="text-sm sm:text-base text-slate-600 mt-1">
+                        Versetzen Sie sich in die Lage des Befreiten, der aus Verantwortung wieder in die dunkle Höhle hinabsteigt. Analysieren Sie die Reaktionen der Mitgefangenen und ziehen Sie Ihr eigenes philosophisches Fazit.
+                    </p>
+                </div>
+                <button onclick="openTextAtLine(94)" class="shrink-0 self-start md:self-center text-xs font-semibold text-primary bg-slate-100 hover:bg-slate-200 px-3.5 py-2 rounded-xl transition-all-300">
+                    Textabschnitt Z. 94–125 lesen →
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Szenario-Dialog (7 Spalten) -->
+                <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-primary">Interaktives Dialog-Szenario</h3>
+                        <span id="l4-badge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-primary">0 / 3 Szenen analysiert</span>
+                    </div>
+
+                    <div id="l4-scenarios-container" class="space-y-5">
+                        <!-- 3 Szenarien per JS -->
+                    </div>
+                </div>
+
+                <!-- Eigene Reflexion / Transfer (5 Spalten) -->
+                <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 flex flex-col justify-between">
+                    <div>
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-50 text-accent text-xs font-semibold mb-2">
+                            <span>✍️</span> Eigene Positionierung & Transfer
+                        </div>
+                        <h3 class="text-lg font-bold text-primary mb-2">Ihr philosophisches Fazit</h3>
+                        <p class="text-sm text-slate-600 mb-3">
+                            Platon spielt am Ende des Gleichnisses (Z. 122–125) auf das Schicksal seines Lehrers <strong>Sokrates</strong> an, der 399 v. Chr. in Athen zum Tode verurteilt wurde.
+                        </p>
+                        <p class="text-xs text-slate-500 mb-3">
+                            Formulieren Sie in 2–4 Sätzen Ihre eigene Deutung (z.B. zum Schicksal von Aufklärern oder zur Aktualität für heutige Echokammern, soziale Medien und Vorurteile). Ihr Text wird direkt in Ihren Erkenntnis-Pass übernommen:
+                        </p>
+
+                        <textarea id="student-reflection" rows="6" oninput="saveReflection()" placeholder="Beispiel: Platons Höhlengleichnis zeigt, wie schwer es ist, gewohnte Sichtweisen zu hinterfragen. Auch heute bewegen wir uns oft in digitalen Filterblasen, in denen wir Abbilder für die ganze Wirklichkeit halten..." class="w-full rounded-xl border border-slate-300 p-3.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-secondary focus:border-transparent bg-bgLight"></textarea>
+                        
+                        <div class="mt-2 flex items-center justify-between text-xs text-slate-500">
+                            <span id="reflection-status">Wird automatisch für Ihren Erkenntnis-Pass gespeichert.</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-100">
+                        <button onclick="switchLevel(5)" class="w-full bg-accent hover:bg-accentHover text-white font-semibold text-sm px-5 py-3 rounded-xl shadow-sm transition-all-300 flex items-center justify-center gap-2 cursor-pointer">
+                            <span>★</span>
+                            <span>Erkenntnis-Pass erstellen & sichern</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             LEVEL 5: ERKENNTNIS-PASS (ZUSAMMENFASSUNG & EXPORT)
+        ====================================================================== -->
+        <section id="level-5" class="level-section hidden space-y-6">
+            <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-primary">Ihr persönlicher Erkenntnis-Pass</h2>
+                    <p class="text-sm text-slate-600 mt-1">
+                        Hier finden Sie Ihre gesicherten Arbeitsergebnisse zu Platons Höhlengleichnis. Sie können die Übersicht für Ihre Unterlagen kopieren oder als PDF/Blatt drucken.
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-2.5">
+                    <button onclick="copySummaryToClipboard()" class="bg-secondary hover:bg-[#499aa5] text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition-all-300 flex items-center gap-2 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                        </svg>
+                        <span>Text kopieren</span>
+                    </button>
+                    <button onclick="window.print()" class="bg-primary hover:bg-primaryDark text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-sm transition-all-300 flex items-center gap-2 cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                        </svg>
+                        <span>Drucken / Als PDF</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Druckbares Zertifikat / Ergebniskarte -->
+            <div id="certificate-printable" class="bg-white rounded-2xl p-6 sm:p-8 shadow-md border-2 border-primary/20 space-y-6">
+                <div class="border-b-2 border-primary pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-widest text-accent">Ethik / Philosophie • 11. Jahrgangsstufe</span>
+                        <h3 class="text-2xl font-bold text-primary mt-0.5">Erkenntnis-Pass: Platons Höhlengleichnis</h3>
+                        <p class="text-xs text-slate-500">Textgrundlage: Platon, Der Staat (Politeia), VII, 514a–517a</p>
+                    </div>
+                    <div class="bg-bgLight border border-slate-200 px-4 py-2.5 rounded-xl text-right">
+                        <div class="text-xs text-slate-500">Erschließungsstand</div>
+                        <div id="cert-score" class="text-lg font-bold text-primary">0 / 21 Erkenntnispunkte</div>
+                    </div>
+                </div>
+
+                <!-- 1. Architektur & Wahrnehmung -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-bgLight rounded-xl p-4 border border-slate-200/80">
+                        <h4 class="font-bold text-primary text-sm mb-2 flex items-center gap-2">
+                            <span class="w-5 h-5 rounded-full bg-primary text-white text-xs flex items-center justify-center">1</span>
+                            Aufbau der Höhle & Ausgangslage (Z. 1–39)
+                        </h4>
+                        <ul id="cert-l1-list" class="text-xs text-slate-700 space-y-1.5 list-disc pl-4">
+                            <!-- Per JS gefüllt -->
+                        </ul>
+                    </div>
+
+                    <div class="bg-bgLight rounded-xl p-4 border border-slate-200/80">
+                        <h4 class="font-bold text-primary text-sm mb-2 flex items-center gap-2">
+                            <span class="w-5 h-5 rounded-full bg-primary text-white text-xs flex items-center justify-center">2</span>
+                            Stufen der Gewöhnung ans Licht (Z. 71–87)
+                        </h4>
+                        <ol id="cert-l2-list" class="text-xs text-slate-700 space-y-1.5 list-decimal pl-4">
+                            <!-- Per JS gefüllt -->
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- 2. Gleichnis-Deutung Tabelle -->
+                <div class="bg-bgLight rounded-xl p-4 border border-slate-200/80">
+                    <h4 class="font-bold text-primary text-sm mb-3 flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-primary text-white text-xs flex items-center justify-center">3</span>
+                        Deutungsmatrix: Bildebene → Sachebene
+                    </h4>
+                    <div id="cert-l3-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+                        <!-- Per JS gefüllt -->
+                    </div>
+                </div>
+
+                <!-- 3. Rückkehr & Eigene Reflexion -->
+                <div class="bg-bgLight rounded-xl p-4 border border-slate-200/80 space-y-3">
+                    <h4 class="font-bold text-primary text-sm flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-primary text-white text-xs flex items-center justify-center">4</span>
+                        Rückkehr in die Höhle & Eigenes Fazit (Z. 94–125)
+                    </h4>
+                    <p class="text-xs text-slate-700 leading-relaxed">
+                        <strong>Zentrale Erkenntnis zur Rückkehr:</strong> Wer aus dem Sonnenlicht in die dunkle Höhle zurückkehrt, leidet zunächst unter Dunkelheits-Blendung und wirkt im Wettbewerb um die Schatten-Deutung (Z. 103–115) orientierungslos. Die Gefangenen halten seine Augen für verdorben und wehren jeden Befreiungsversuch aggressiv ab – bis hin zur Tötungsabsicht (Anspielung auf die Hinrichtung des Sokrates).
+                    </p>
+                    <div class="bg-white rounded-xl p-3.5 border border-slate-200">
+                        <div class="text-xs font-semibold text-primary mb-1">Ihre eigene Deutung / Ihr Transfer:</div>
+                        <p id="cert-reflection-text" class="text-xs sm:text-sm text-slate-800 italic">
+                            (Noch kein eigener Text in Station 4 eingetragen.)
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ================= ORIGINALTEXT SLIDE-OVER DRAWER ================= -->
+    <div id="text-drawer-backdrop" onclick="toggleTextDrawer()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden transition-opacity"></div>
+    <aside id="text-drawer" class="fixed top-0 right-0 h-full w-full max-w-2xl bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+        <!-- Drawer Header -->
+        <div class="bg-primary text-white px-5 py-4 flex items-center justify-between shrink-0">
+            <div>
+                <h3 class="font-bold text-base sm:text-lg">Platon: Höhlengleichnis</h3>
+                <p class="text-xs text-slate-200">Aus: Der Staat (= Politeia), VII, 514–518 (Z. 1–125)</p>
+            </div>
+            <button onclick="toggleTextDrawer()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-all-300 cursor-pointer" aria-label="Textfenster schließen">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Schnell-Sprungmarken -->
+        <div class="bg-bgLight px-5 py-2.5 border-b border-slate-200 flex flex-wrap gap-2 text-xs shrink-0">
+            <span class="text-slate-500 self-center font-medium">Springen zu:</span>
+            <button onclick="scrollToLine(1)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-primary text-primary font-medium">Z. 1–39 (Höhle)</button>
+            <button onclick="scrollToLine(40)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-primary text-primary font-medium">Z. 40–70 (Befreiung)</button>
+            <button onclick="scrollToLine(71)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-primary text-primary font-medium">Z. 71–93 (Außenwelt)</button>
+            <button onclick="scrollToLine(94)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:border-primary text-primary font-medium">Z. 94–125 (Rückkehr)</button>
+        </div>
+
+        <!-- Scrollbarer Textkörper mit Zeilennummern -->
+        <div id="original-text-scroll" class="p-5 sm:p-6 overflow-y-auto flex-grow font-serif text-sm sm:text-base leading-relaxed text-slate-800 space-y-1">
+            <!-- Wird exakt aus der PDF-Vorlage per JS gerendert -->
+        </div>
+    </aside>
+
+    <!-- ================= JAVASCRIPT LOGIK & DATEN ================= -->
+    <script>
+        /* -------------------------------------------------------------------------
+           1. ORIGINALTEXT (Exakt nach PDF-Vorlage mit Zeilennummern 1–125)
+        ------------------------------------------------------------------------- */
+        const ORIGINAL_TEXT_LINES = [
+            { n: 1, text: "[SOKRATES] Dann, sprach ich, vergleiche unsere Natur in Bezug auf" },
+            { n: 2, text: "Bildung und Unbildung mit folgendem Zustand. Stelle dir näm-" },
+            { n: 3, text: "lich Menschen in einer unterirdischen höhlenartigen Wohnung" },
+            { n: 4, text: "vor, die einen gegen das Licht geöffneten Zugang längs der" },
+            { n: 5, text: "Höhle hat. In dieser sind sie von Kindheit an gefesselt an Hals" },
+            { n: 6, text: "und Schenkeln, so dass sie an derselben Stelle bleiben müssen" },
+            { n: 7, text: "und nur nach vorne sehen, denn ihre Fesseln verhindern, dass" },
+            { n: 8, text: "sie die Köpfe umdrehen können." },
+            { n: 9, text: "Sie haben Licht von einem Feuer, das von oben und von ferne" },
+            { n: 10, text: "hinter ihnen brennt. Zwischen dem Feuer und den Gefesselten" },
+            { n: 11, text: "läuft oben ein Weg; längs diesem, so stelle dir das vor, ist eine" },
+            { n: 12, text: "niedere Mauer gebaut gleich den Schranken, die sich die Gauk-" },
+            { n: 13, text: "ler vor den Zuschauern bauen, um über sie ihre Kunststücke zu" },
+            { n: 14, text: "zeigen." },
+            { n: 15, text: "[GLAUKON] Ich sehe, sagte er." },
+            { n: 16, text: "[SOKRATES] Sieh nun längs dieser Mauer Menschen, die allerlei Ge-" },
+            { n: 17, text: "fäße vorbeitragen, die über die Mauer hinausragen, und Statuen" },
+            { n: 18, text: "aus Stein und Holz und allerlei vom Menschen künstlich Er-" },
+            { n: 19, text: "zeugtes. Einige der Vorübergehenden unterhalten sich dabei," },
+            { n: 20, text: "wie zu erwarten, andere schweigen." },
+            { n: 21, text: "[GLAUKON] Du stellst da, sagte er, ein außergewöhnliches Bild und" },
+            { n: 22, text: "außergewöhnliche Gefangene vor." },
+            { n: 23, text: "[SOKRATES] Sie sind uns ganz ähnlich, erwiderte ich. Denn was" },
+            { n: 24, text: "glaubst du wohl? Solche Menschen haben von sich selbst und" },
+            { n: 25, text: "von einander nie etwas anderes zu sehen bekommen als die" },
+            { n: 26, text: "Schatten, die das Feuer auf die ihnen gegenüberstehende Wand" },
+            { n: 27, text: "der Höhle wirft." },
+            { n: 28, text: "[GLAUKON] Wie sollte es anders sein, sagte er, wenn sie gezwungen" },
+            { n: 29, text: "sind, zeitlebens den Kopf unbeweglich zu halten?" },
+            { n: 30, text: "[SOKRATES] Und sehen sie nicht auch von den in ihrem Rücken vor-" },
+            { n: 31, text: "beigetragenen Dingen nur die Schatten?" },
+            { n: 32, text: "[GLAUKON] Was sonst?" },
+            { n: 33, text: "[SOKRATES] Wenn sie nun miteinander reden könnten, glaubst du" },
+            { n: 34, text: "nicht, dass sie das für das Wirkliche halten, was sie sehen und" },
+            { n: 35, text: "benennen?" },
+            { n: 36, text: "[GLAUKON] In der Tat." },
+            { n: 37, text: "[SOKRATES] Wie aber, wenn dieses Gefängnis auch einen Widerhall" },
+            { n: 38, text: "von der ihnen gegenüberstehenden Wand hätte? Wenn einer" },
+            { n: 39, text: "von den Vorübergehenden spräche, würden sie nicht denken," },
+            { n: 40, text: "dass der vorübergehende Schatten spricht?" },
+            { n: 41, text: "[GLAUKON] Nichts anderes, beim Zeus!" },
+            { n: 42, text: "[SOKRATES] Auf keine Weise also können sie etwas anderes für das" },
+            { n: 43, text: "Wahre halten als die Schatten jener künstlichen Dinge?" },
+            { n: 44, text: "[GLAUKON] Notwendigerweise, sagte er." },
+            { n: 45, text: "[SOKRATES] Betrachte jetzt, erwiderte ich, was den Gefesselten zu-" },
+            { n: 46, text: "stoßen würde, wenn sie von ihren Fesseln gelöst und von ihrer" },
+            { n: 47, text: "Einsichtslosigkeit geheilt würden." },
+            { n: 48, text: "Wenn einer entfesselt und gezwungen würde, sogleich aufzu-" },
+            { n: 49, text: "stehen, den Hals umzudrehen, zu gehen und gegen das Licht zu" },
+            { n: 50, text: "sehen, dann hätte er immer Schmerzen, und wegen des Ge-" },
+            { n: 51, text: "flimmers könnte er jene Dinge nicht recht erkennen, von denen" },
+            { n: 52, text: "er vorher die Schatten sah. Was meinst du wohl, würde er sa-" },
+            { n: 53, text: "gen, wenn ihn einer versicherte, damals habe er nur Nich-" },
+            { n: 54, text: "tigkeiten gesehen, jetzt aber wäre er dem Seienden näher und" },
+            { n: 55, text: "indem er sich dem Seienderen zugewendet hätte, würde er" },
+            { n: 56, text: "auch richtiger blicken?" },
+            { n: 57, text: "Und wenn jener ihm jedes Vorübergehende zeigte und ihn" },
+            { n: 58, text: "fragte und ihn zwänge, auf die Frage zu antworten, was es sei," },
+            { n: 59, text: "glaubst du nicht, dass er da weder ein noch aus wüsste und ü-" },
+            { n: 60, text: "berdies glaubte, das, was er vormals gesehen hatte, sei wahrer" },
+            { n: 61, text: "als das jetzt Gezeigte?" },
+            { n: 62, text: "[GLAUKON] Allerdings, sagte er." },
+            { n: 63, text: "[SOKRATES] Und wenn ihn einer nötigte, in den Feuerschein selbst zu" },
+            { n: 64, text: "sehen, würden ihm dann nicht die Augen schmerzen und würde" },
+            { n: 65, text: "er nicht fliehen und zu jenem zurückkehren, was er anzusehen" },
+            { n: 66, text: "im Stande ist, fest überzeugt, dies sei weit gewisser als das, was" },
+            { n: 67, text: "ihm jetzt gezeigt werde?" },
+            { n: 68, text: "[GLAUKON] So ist es, sagte er." },
+            { n: 69, text: "[SOKRATES] Wenn ihn aber einer mit Gewalt von da weg durch den" },
+            { n: 70, text: "holprigen und steilen Aufgang schleppte und nicht losließe, bis" },
+            { n: 71, text: "er ihn an das Licht der Sonne hinausgezogen hätte, wird er" },
+            { n: 72, text: "nicht Schmerzen haben und sich ungern schleppen lassen? Und" },
+            { n: 73, text: "wenn er nun an das Sonnenlicht kommt und die Augen voll" },
+            { n: 74, text: "Strahlen hat, wird er nichts sehen können von dem, was ihm" },
+            { n: 75, text: "nun für das Wahre gegeben wird?" },
+            { n: 76, text: "[GLAUKON] Freilich nicht, sagte er, wenigstens nicht plötzlich." },
+            { n: 77, text: "[SOKRATES] Er wird also, meine ich, eine Gewöhnung nötig haben," },
+            { n: 78, text: "um das zu sehen, was oben ist. Und zuerst würde er Schatten" },
+            { n: 79, text: "am leichtesten sehen, danach Bilder der Menschen und der an-" },
+            { n: 80, text: "deren Dinge, wie sie sich im Wasser widerspiegeln, und dann" },
+            { n: 81, text: "erst diese Dinge selbst. Und das, was am Himmel ist, und den" },
+            { n: 82, text: "Himmel selbst würde er am liebsten in der Nacht betrachten" },
+            { n: 83, text: "und in das Mond- und Sternenlicht sehen als bei Tage in die" },
+            { n: 84, text: "Sonne und in ihr Licht." },
+            { n: 85, text: "[GLAUKON] Wie sollte er nicht?" },
+            { n: 86, text: "[SOKRATES] Zuletzt aber, denke ich, wird er auch in den Stand kom-" },
+            { n: 87, text: "men, die Sonne selbst, nicht ihre Bilder im Wasser oder" },
+            { n: 88, text: "sonstwo, sondern sie selbst an ihrer eigenen Stelle anzusehen" },
+            { n: 89, text: "und zu betrachten, wie sie beschaffen sei." },
+            { n: 90, text: "[GLAUKON] Notwendigerweise, sagte er." },
+            { n: 91, text: "[SOKRATES] Und dann wird er herausbringen, dass sie es ist, die alle" },
+            { n: 92, text: "Jahreszeiten und Jahre schafft und alles ordnet in dem sichtba-" },
+            { n: 93, text: "ren Raum, und auch von dem, was sie dort in der Höhle sahen," },
+            { n: 94, text: "gewissermaßen die Ursache ist." },
+            { n: 95, text: "[GLAUKON] Offenbar, sagte er, würde er über jenes hinausgehend zu" },
+            { n: 96, text: "diesem gelangen." },
+            { n: 97, text: "[SOKRATES] Und wie, wenn er sich wieder seiner ersten Wohnung," },
+            { n: 98, text: "der dortigen Weisheit und der damaligen Mitgefangenen erin-" },
+            { n: 99, text: "nert, meinst du nicht, er werde sich selbst glücklich preisen ü-" },
+            { n: 100, text: "ber die Veränderungen und jene bedauern?" },
+            { n: 101, text: "[GLAUKON] Ganz gewiss." },
+            { n: 102, text: "[SOKRATES] Und wenn sie dort, in der Höhle, unter sich Ehre, Lob" },
+            { n: 103, text: "und Belohnung für den bestimmt hatten, der das Vorüber-" },
+            { n: 104, text: "gehende am schärfsten sah und am besten im Gedächtnis be-" },
+            { n: 105, text: "hielt, was zuerst zu kommen pflegte und was zuletzt und was" },
+            { n: 106, text: "zugleich und daher also am besten vorhersagen konnte, was am" },
+            { n: 107, text: "ehesten künftig eintreten könnte: glaubst du, es werde ihn da-" },
+            { n: 108, text: "nach noch groß verlangen, und er werde die bei jenen Geehrten" },
+            { n: 109, text: "und Machthabenden beneiden?" },
+            { n: 110, text: "Oder wird er nicht das viel lieber wollen, wovon Homer sagt:" },
+            { n: 111, text: "»das Feld eines unbegüterten Mannes als Tagelöhner bestellen«" },
+            { n: 112, text: "und lieber alles über sich ergehen lassen, als wieder solche An-" },
+            { n: 113, text: "sichten zu haben und so zu leben wie früher in der Höhle?" },
+            { n: 114, text: "[GLAUKON] Ich glaube, sagte er, er würde lieber alles über sich erge-" },
+            { n: 115, text: "hen lassen, als so zu leben wie früher." },
+            { n: 116, text: "[SOKRATES] Und nun bedenke auch dieses, erwiderte ich. Wenn ein" },
+            { n: 117, text: "solcher wieder hinabstiege und an denselben Platz sich nieder-" },
+            { n: 118, text: "setzte, würden ihm die Augen nicht ganz voll Dunkelheit sein," },
+            { n: 119, text: "da er so plötzlich von der Sonne herkommt?" },
+            { n: 120, text: "[GLAUKON] Ganz gewiss, sagte er." },
+            { n: 121, text: "[SOKRATES] Und wenn er wieder in der Begutachtung jener Schatten" },
+            { n: 122, text: "wetteifern sollte mit jenen, die immer dort gefesselt gewesen," },
+            { n: 123, text: "während es ihm noch vor den Augen flimmert, ehe er sich wie-" },
+            { n: 124, text: "der angepasst hat, was nicht geringe Zeit der Eingewöhnung" },
+            { n: 125, text: "verlangte, würde man ihn nicht auslachen und von ihm sagen, da er hinaufgestiegen sei, sei er mit verdorbenen Augen zurückgekommen, und es lohne sich nicht, dass man versuche hinaufzukommen, sondern man müsse jeden, der sie lösen und hinaufbringen wollte, wenn man seiner nur habhaft werden und ihn umbringen könnte, auch wirklich umbringen? [GLAUKON] So sprächen sie, sagte er." }
+        ];
+
+        /* -------------------------------------------------------------------------
+           2. ZUSTANDSVERWALTUNG (STATE)
+        ------------------------------------------------------------------------- */
+        const state = {
+            currentLevel: 1,
+            activeHotspot: 1,
+            l1Solved: {}, // { 1: true, ... }
+            l2OrderItems: [
+                { id: 'sun', label: 'Die Sonne selbst an ihrer eigenen Stelle betrachten (Z. 86–89)', correctPos: 4 },
+                { id: 'shadows', label: 'Schatten in der Außenwelt sehen (am leichtesten) (Z. 78–79)', correctPos: 0 },
+                { id: 'night', label: 'Nachthimmel, Mond- und Sternenlicht betrachten (Z. 81–84)', correctPos: 3 },
+                { id: 'water', label: 'Spiegelbilder von Menschen und Dingen im Wasser (Z. 79–80)', correctPos: 1 },
+                { id: 'objects', label: 'Die realen Menschen und Dinge selbst bei Tage sehen (Z. 80–81)', correctPos: 2 }
+            ],
+            l2OrderSolved: false,
+            l2Q1Solved: false,
+            l2Q2Solved: false,
+            l3SelectedConcept: null,
+            l3Matches: {}, // { targetId: conceptId }
+            l4Solved: {},  // { 1: true, 2: true, 3: true }
+            reflection: ""
+        };
+
+        /* -------------------------------------------------------------------------
+           3. DATEN FÜR DIE 4 STATIONEN
+        ------------------------------------------------------------------------- */
+        // LEVEL 1: 6 Hotspots
+        const L1_DATA = {
+            1: {
+                title: "1. Die Gefesselten in der Höhle",
+                lines: "Z. 5–8 & Z. 23",
+                quote: "„In dieser sind sie von Kindheit an gefesselt an Hals und Schenkeln, so dass sie an derselben Stelle bleiben müssen und nur nach vorne sehen […]“",
+                question: "Welche entscheidende Aussage trifft Sokrates über diese Gefangenen im Gespräch mit Glaukon?",
+                options: [
+                    { text: "Sie sind uns Menschen ganz ähnlich, weil auch unsere Wahrnehmung und Bildung oft begrenzt sind.", correct: true, feedback: "Richtig! Sokrates betont ausdrücklich: ‚Sie sind uns ganz ähnlich‘ (Z. 23) – das Gleichnis beschreibt die menschliche Situation." },
+                    { text: "Sie sind verurteilte Verbrecher, die ihre Ketten jederzeit selbst abstreifen könnten.", correct: false, feedback: "Nicht ganz. Im Text heißt es, sie seien ‚von Kindheit an‘ gefesselt und können weder den Platz verlassen noch den Kopf drehen." },
+                    { text: "Sie blicken direkt in das Feuer und beobachten die Vorübergehenden.", correct: false, feedback: "Prüfen Sie Z. 7–10: Das Feuer brennt hinter ihnen; wegen der Halsfesseln können sie nur starr nach vorne auf die Wand blicken." }
+                ],
+                summaryText: "Gefesselte (Z. 5–8): Seit Kindheit an Hals und Schenkeln fixiert; können nur nach vorne blicken; Sinnbild für uns Menschen (Z. 23)."
+            },
+            2: {
+                title: "2. Das Feuer im Rücken",
+                lines: "Z. 9–10",
+                quote: "„Sie haben Licht von einem Feuer, das von oben und von ferne hinter ihnen brennt.“",
+                question: "Welche Funktion erfüllt das Feuer für die Situation innerhalb der Höhle?",
+                options: [
+                    { text: "Es dient den Gefangenen als Wärmequelle und zeigt ihnen den direkten Weg nach draußen.", correct: false, feedback: "Die Gefangenen sehen das Feuer gar nicht, da es hinter ihnen brennt und ihre Köpfe fixiert sind." },
+                    { text: "Es ist eine künstliche Lichtquelle innerhalb der Höhle, die erst die Schattenprojektionen an der Wand erzeugt.", correct: true, feedback: "Zutreffend! Ohne das Feuer gäbe es keine Schatten an der Wand. Es ist ein künstliches Abbild des wahren Sonnenlichts." },
+                    { text: "Es verbrennt die hölzernen Statuen der Gaukler.", correct: false, feedback: "Dafür gibt es im Text keinen Beleg. Das Feuer wirft lediglich das Licht über die Mauer auf die gegenüberliegende Wand." }
+                ],
+                summaryText: "Feuer (Z. 9–10): Brennt oben und ferne im Rücken der Gefangenen; erzeugt als innerweltliche Lichtquelle die Schattenbilder."
+            },
+            3: {
+                title: "3. Die niedere Mauer",
+                lines: "Z. 10–14",
+                quote: "„[…] längs diesem, so stelle dir das vor, ist eine niedere Mauer gebaut gleich den Schranken, die sich die Gaukler vor den Zuschauern bauen, um über sie ihre Kunststücke zu zeigen.“",
+                question: "Warum vergleicht Sokrates die Mauer mit der Schranke von Gauklern (Puppenspielern)?",
+                options: [
+                    { text: "Weil die Träger dahinter verborgen bleiben und nur die hochgehaltenen Gegenstände als Schatten sichtbar werden.", correct: true, feedback: "Genau! Wie bei einem Schattentheater bleiben die eigentlichen Akteure verdeckt – die Zuschauer sehen nur die inszenierte Oberfläche." },
+                    { text: "Weil die Mauer die Gefangenen vor der Hitze des Feuers schützen soll.", correct: false, feedback: "Die Mauer steht auf einem erhöhten Weg zwischen Feuer und Gefangenen und dient als Sichtblende für die Träger." },
+                    { text: "Weil die Gefangenen über diese Mauer klettern müssen, um ans Licht zu gelangen.", correct: false, feedback: "Der Aufgang befindet sich an der Seite der Höhle (Z. 4, 70); die Mauer dient der Schattenprojektion." }
+                ],
+                summaryText: "Niedere Mauer (Z. 10–14): Wirkt wie eine Puppenspieler-Schranke; verbirgt die Träger, während die Gegenstände darüber hinausragen."
+            },
+            4: {
+                title: "4. Vorübergehende mit Statuen und Gefäßen",
+                lines: "Z. 16–20",
+                quote: "„Sieh nun längs dieser Mauer Menschen, die allerlei Gefäße vorbeitragen, die über die Mauer hinausragen, und Statuen aus Stein und Holz und allerlei vom Menschen künstlich Erzeugtes.“",
+                question: "Was charakterisiert die Gegenstände, die entlang der Mauer getragen werden?",
+                options: [
+                    { text: "Es sind lebendige Tiere und echte Pflanzen aus der Außenwelt.", correct: false, feedback: "Lesen Sie Z. 17–18 genau: Es handelt sich um ‚Statuen aus Stein und Holz‘ – also künstliche Nachbildungen." },
+                    { text: "Es sind vom Menschen künstlich erzeugte Nachbildungen (Artefakte), deren Träger teils sprechen, teils schweigen.", correct: true, feedback: "Richtig erkannt! Die Schatten an der Wand sind somit sogar nur Abbilder von künstlichen Nachbildungen – also doppelt von der Wirklichkeit entfernt." },
+                    { text: "Es sind Spiegel, mit denen das Sonnenlicht in die Höhle gelenkt wird.", correct: false, feedback: "Im Text werden ausdrücklich Gefäße sowie Statuen aus Stein und Holz genannt." }
+                ],
+                summaryText: "Vorübergehende & Statuen (Z. 16–20): Tragen künstlich erzeugte Figuren und Gefäße vorbei; einige sprechen dabei."
+            },
+            5: {
+                title: "5. Schatten und Widerhall als einzige Wirklichkeit",
+                lines: "Z. 24–44",
+                quote: "„Wenn einer von den Vorübergehenden spräche, würden sie nicht denken, dass der vorübergehende Schatten spricht?“",
+                question: "Wie entsteht das geschlossene Weltbild der Gefangenen an der Höhlenwand?",
+                options: [
+                    { text: "Sie verbinden die sichtbaren Schatten mit dem akustischen Widerhall (Echo) der Wand und halten beides zusammen für die einzige Realität.", correct: true, feedback: "Hervorragende Textanalyse! Durch die Verbindung von optischem Schatten und akustischem Echo erscheinen die Schatten als lebendige, sprechende Wesen." },
+                    { text: "Sie wissen zwar, dass es nur Schatten sind, spielen aber aus Langeweile mit.", correct: false, feedback: "Nein, Sokrates betont: ‚Auf keine Weise also können sie etwas anderes für das Wahre halten als die Schatten‘ (Z. 42–43)." },
+                    { text: "Sie erkennen an den Umrissen der Schatten sofort, aus welchem Material die Statuen bestehen.", correct: false, feedback: "Ein Schatten zeigt weder Materialität noch Tiefe – die Gefangenen kennen gar keine dreidimensionalen Originale." }
+                ],
+                summaryText: "Schatten & Widerhall (Z. 24–44): Optische Schatten und akustisches Echo verschmelzen für die Gefangenen zur einzig wahren Wirklichkeit."
+            },
+            6: {
+                title: "6. Der steile, holprige Aufgang zur Sonne",
+                lines: "Z. 3–4 & Z. 69–75",
+                quote: "„Wenn ihn aber einer mit Gewalt von da weg durch den holprigen und steilen Aufgang schleppte und nicht losließe, bis er ihn an das Licht der Sonne hinausgezogen hätte […]“",
+                question: "Wie beschreibt Sokrates den Übergang von der Höhle in die Außenwelt?",
+                options: [
+                    { text: "Als bequemen Spaziergang durch einen hell erleuchteten Tunnel.", correct: false, feedback: "Im Gegenteil: Sokrates beschreibt den Weg ausdrücklich als ‚holprig und steil‘." },
+                    { text: "Als mühsamen, schmerzhaften Weg über einen steilen, holprigen Aufgang, der zunächst starke Blendung auslöst.", correct: true, feedback: "Genau! Erkenntnisgewinn ist kein passiver Konsum, sondern ein anstrengender, schmerzhafter Prozess der Umorientierung." },
+                    { text: "Als freiwilligen Wettlauf der Gefangenen.", correct: false, feedback: "Der Gefangene sträubt sich zunächst wegen der Schmerzen und muss hinaufgeführt bzw. geschleppt werden." }
+                ],
+                summaryText: "Steiler Aufgang (Z. 69–75): Holpriger, schmerzhafter Weg ans Sonnenlicht; löst zunächst heftige Blendung aus."
+            }
+        };
+
+        // LEVEL 2: Quizfragen
+        const L2_QUIZ = {
+            q1: [
+                { text: "Weil ihm im Geflimmer des Feuers die Augen schmerzen und ihm die vertrauten Schatten gewisser erscheinen als die unscharfen Statuen.", correct: true, feedback: "Richtig (Z. 48–67)! Das ungewohnte Licht blendet ihn; das Altvertraute erscheint ihm sicherer und ‚wahrer‘ als das Neue." },
+                { text: "Weil er Angst vor den Gauklern hinter der Mauer hat.", correct: false, feedback: "Im Text wird keine Angst vor den Trägern erwähnt, sondern der physische Augenschmerz und die kognitive Orientierungslosigkeit." },
+                { text: "Weil er seinen Mitgefangenen sofort von seiner Entdeckung berichten möchte.", correct: false, feedback: "Zu diesem Zeitpunkt (Z. 65) will er aus Überforderung zurück in seinen alten Zustand fliehen." }
+            ],
+            q2: [
+                { text: "Dass die Sonne nur nachts scheint, um den Gefangenen Ruhe zu gönnen.", correct: false, feedback: "Prüfen Sie Z. 83–94: Nachts betrachtet er zunächst Mond und Sterne, zuletzt aber die Sonne bei Tage." },
+                { text: "Dass die Sonne Jahreszeiten und Jahre schafft, alles im sichtbaren Raum ordnet und mittelbar auch Ursache dessen ist, was in der Höhle gesehen wurde.", correct: true, feedback: "Exakt (Z. 91–94)! Ohne Sonne gäbe es weder Leben noch Licht – selbst das Feuer in der Höhle ist nur ein schwaches Abbild der Sonne." },
+                { text: "Dass die Sonne genauso künstlich hergestellt wurde wie die Statuen in der Höhle.", correct: false, feedback: "Im Gegenteil: Die Sonne ist der natürliche und oberste Ursprung alles Sichtbaren." }
+            ]
+        };
+
+        // LEVEL 3: Zuordnung Bildebene <-> Sachebene
+        const L3_PAIRS = [
+            {
+                id: "cave",
+                imageTitle: "Die unterirdische Höhle",
+                imageSub: "Dunkler, begrenzter Raum (Z. 3)",
+                conceptTitle: "Sichtbare Welt der Erscheinungen",
+                conceptSub: "Sinnlich wahrnehmbare, veränderliche Alltagswelt"
+            },
+            {
+                id: "chains",
+                imageTitle: "Fesseln an Hals & Schenkeln",
+                imageSub: "Unbeweglichkeit von Kindheit an (Z. 5–7)",
+                conceptTitle: "Vorurteile & unreflektierte Gewohnheiten",
+                conceptSub: "Geistige Unmündigkeit und dogmatisches Denken"
+            },
+            {
+                id: "shadows",
+                imageTitle: "Schatten an der Höhlenwand",
+                imageSub: "Flüchtige Projektionen & Echo (Z. 25–43)",
+                conceptTitle: "Bloße Abbilder & Meinungen (Doxa)",
+                conceptSub: "Scheinwissen ohne Einsicht in die wahren Ursachen"
+            },
+            {
+                id: "ascent",
+                imageTitle: "Steiler, schmerzhafter Aufstieg",
+                imageSub: "Blendung & Gewöhnung (Z. 48–84)",
+                conceptTitle: "Mühsamer Prozess der Bildung (Paideia)",
+                conceptSub: "Philosophisches Fragen und kritische Umwendung der Seele"
+            },
+            {
+                id: "outside",
+                imageTitle: "Die lichtdurchflutete Außenwelt",
+                imageSub: "Reale Dinge außerhalb der Höhle (Z. 78–81)",
+                conceptTitle: "Intelligible Welt der Ideen",
+                conceptSub: "Das unveränderliche, wahrhaft Seiende (Vernunfterkenntnis)"
+            },
+            {
+                id: "sun",
+                imageTitle: "Die Sonne selbst",
+                imageSub: "Ursache von Ordnung & Licht (Z. 86–94)",
+                conceptTitle: "Die Idee des Guten",
+                conceptSub: "Oberstes Prinzip aller Erkenntnis, Wahrheit und Wirklichkeit"
+            }
+        ];
+
+        // LEVEL 4: 3 Szenarien der Rückkehr (Z. 97–125)
+        const L4_SCENARIOS = [
+            {
+                id: 1,
+                situation: "Szene 1: Sie steigen aus dem hellen Sonnenlicht zurück an Ihren alten Platz in der dunklen Höhle (Z. 116–120). Die Mitgefangenen fordern Sie sofort auf, die vorbeiziehenden Schatten zu benennen.",
+                question: "Was geschieht laut Sokrates zunächst mit Ihrer Wahrnehmung – und wie reagieren die anderen?",
+                options: [
+                    { text: "Sie erkennen alle Schatten sofort viel schärfer als früher und werden als Anführer gefeiert.", correct: false, feedback: "Im Text (Z. 118–125) geschieht das Gegenteil: Durch den plötzlichen Wechsel vom Sonnenlicht ins Dunkel sind die Augen zunächst blind." },
+                    { text: "Ihre Augen sind voll Dunkelheit und flimmern; beim Schatten-Wettstreit wirken Sie ungeschickt und werden ausgelacht.", correct: true, feedback: "Richtig (Z. 118–125)! Weil sich Ihre Augen erst wieder an die Dunkelheit gewöhnen müssen, unterliegen Sie im oberflächlichen Schatten-Wettbewerb." }
+                ]
+            },
+            {
+                id: 2,
+                situation: "Szene 2: In der Höhle gibt es ein ausgeklügeltes System von ‚Ehre, Lob und Belohnung‘ (Z. 102–109) für diejenigen, die Schattenmuster am schnellsten vorhersagen können.",
+                question: "Wie steht der Befreite nach seiner Erkenntnis in der Außenwelt zu diesem Prestige- und Machtsystem?",
+                options: [
+                    { text: "Er empfindet keinerlei Neid mehr auf die Machthaber in der Höhle und würde lieber ein einfaches Leben führen als in die alte Scheinwelt zurückzufallen.", correct: true, feedback: "Genau (Z. 107–115)! Sokrates zitiert Homer: Lieber als armer Tagelöhner leben, als wieder in der alten Unwissenheit gefangen zu sein." },
+                    { text: "Er nutzt sein Wissen aus der Außenwelt, um selbst der mächtigste Schatten-Deuter in der Höhle zu werden.", correct: false, feedback: "Nein, die Anerkennung in einer Scheinwelt hat für ihn jeden Wert verloren." }
+                ]
+            },
+            {
+                id: 3,
+                situation: "Szene 3: Sie versuchen schließlich, Ihren Mitgefangenen die Fesseln abzunehmen und sie den steilen Gang hinauf ins Freie zu führen (Z. 122–125).",
+                question: "Welche Schlussfolgerung ziehen die Gefangenen aus Ihren ‚verdorbenen Augen‘ – und worauf spielt Platon hier historisch an?",
+                options: [
+                    { text: "Sie halten den Aufstieg für schädlich und wollen jeden töten, der sie befreien will – eine deutliche Anspielung auf die Hinrichtung des Sokrates in Athen.", correct: true, feedback: "Treffend analysiert! Sokrates wurde 399 v. Chr. in Athen wegen angeblicher Verführung der Jugend und Gottlosigkeit zum Tode verurteilt." },
+                    { text: "Sie bedanken sich höflich und folgen ihm geschlossen ans Sonnenlicht.", correct: false, feedback: "Lesen Sie Z. 122–125 noch einmal: Der Widerstand gegen Aufklärung eskaliert hier bis zur offenen Gewaltbereitschaft." }
+                ]
+            }
+        ];
+
+        /* -------------------------------------------------------------------------
+           4. INITIALISIERUNG & RENDERING
+        ------------------------------------------------------------------------- */
+        window.onload = function() {
+            renderOriginalText();
+            renderHotspotCard(1);
+            renderLevel2Sortable();
+            renderLevel2Quiz();
+            renderLevel3();
+            renderLevel4();
+            updateGlobalProgress();
+        };
+
+        // Originaltext im Drawer rendern
+        function renderOriginalText() {
+            const container = document.getElementById('original-text-scroll');
+            container.innerHTML = ORIGINAL_TEXT_LINES.map(line => `
+                <div id="text-line-${line.n}" class="flex items-baseline gap-3 px-2 py-0.5 rounded transition-colors duration-500">
+                    <span class="w-8 shrink-0 text-right font-sans text-xs text-slate-400 select-none">${line.n}</span>
+                    <span class="flex-grow">${line.text}</span>
+                </div>
+            `).join('');
+        }
+
+        // Drawer öffnen/schließen
+        function toggleTextDrawer() {
+            const drawer = document.getElementById('text-drawer');
+            const backdrop = document.getElementById('text-drawer-backdrop');
+            const isClosed = drawer.classList.contains('translate-x-full');
+            if (isClosed) {
+                drawer.classList.remove('translate-x-full');
+                backdrop.classList.remove('hidden');
+            } else {
+                drawer.classList.add('translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+        }
+
+        // Direkt zu einer Textzeile springen und hervorheben
+        function openTextAtLine(lineNum) {
+            const drawer = document.getElementById('text-drawer');
+            if (drawer.classList.contains('translate-x-full')) {
+                toggleTextDrawer();
+            }
+            setTimeout(() => scrollToLine(lineNum), 150);
+        }
+
+        function scrollToLine(lineNum) {
+            const el = document.getElementById(`text-line-${lineNum}`);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                el.classList.add('bg-orange-100');
+                setTimeout(() => el.classList.remove('bg-orange-100'), 2200);
+            }
+        }
+
+        // Toast-Benachrichtigung (statt alert)
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-700 text-white border-emerald-500',
+                error: 'bg-amber-800 text-white border-amber-500',
+                info: 'bg-primary text-white border-secondary'
+            };
+            toast.className = `pointer-events-auto p-3.5 rounded-xl shadow-lg border text-xs sm:text-sm font-medium transition-all-300 ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        // Level-Wechsel
+        function switchLevel(lvl) {
+            state.currentLevel = lvl;
+            document.querySelectorAll('.level-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`level-${lvl}`).classList.remove('hidden');
+
+            // Navigationsbuttons stylen
+            for (let i = 1; i <= 4; i++) {
+                const btn = document.getElementById(`nav-btn-${i}`);
+                if (i === lvl) {
+                    btn.className = 'level-nav-btn text-left px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all-300 flex items-center justify-between bg-white text-primary shadow-sm';
+                } else {
+                    btn.className = 'level-nav-btn text-left px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all-300 flex items-center justify-between bg-primaryDark/60 text-slate-200 hover:bg-primaryDark';
+                }
+            }
+
+            if (lvl === 5) {
+                updateCertificate();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Gesamtpunktzahl & Fortschritt aktualisieren
+        function updateGlobalProgress() {
+            const l1Count = Object.keys(state.l1Solved).length;
+            const l2Count = (state.l2OrderSolved ? 4 : 0) + (state.l2Q1Solved ? 1 : 0) + (state.l2Q2Solved ? 1 : 0);
+            const l3Count = Object.keys(state.l3Matches).length;
+            const l4Count = Object.keys(state.l4Solved).length;
+
+            const total = l1Count + l2Count + l3Count + l4Count; // Max 21 Punkte
+
+            document.getElementById('score-display').textContent = `${total} / 21`;
+            document.getElementById('nav-check-1').textContent = `${l1Count}/6`;
+            document.getElementById('nav-check-2').textContent = `${l2Count}/6`;
+            document.getElementById('nav-check-3').textContent = `${l3Count}/6`;
+            document.getElementById('nav-check-4').textContent = `${l4Count}/3`;
+
+            document.getElementById('l1-progress-badge').textContent = `${l1Count} von 6 Bereichen erschlossen`;
+            document.getElementById('l2b-badge').textContent = `${(state.l2Q1Solved ? 1 : 0) + (state.l2Q2Solved ? 1 : 0)} / 2 gelöst`;
+            document.getElementById('l3-badge').textContent = `${l3Count} / 6 zugeordnet`;
+            document.getElementById('l4-badge').textContent = `${l4Count} / 3 Szenen analysiert`;
+        }
+
+        /* -------------------------------------------------------------------------
+           5. LEVEL 1 LOGIK: HOTSPOTS & TEXTBEFUNDE
+        ------------------------------------------------------------------------- */
+        function selectHotspot(id) {
+            state.activeHotspot = id;
+            renderHotspotCard(id);
+
+            // SVG Kreise und Pills hervorheben
+            for (let i = 1; i <= 6; i++) {
+                const circle = document.getElementById(`hs-circle-${i}`);
+                const pill = document.getElementById(`hs-pill-${i}`);
+                const isSolved = !!state.l1Solved[i];
+
+                if (i === id) {
+                    circle.setAttribute('fill', '#EF7D00');
+                    circle.setAttribute('r', '17');
+                    pill.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-accent text-white shadow-xs';
+                } else if (isSolved) {
+                    circle.setAttribute('fill', '#10B981');
+                    circle.setAttribute('r', '15');
+                    pill.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300';
+                } else {
+                    circle.setAttribute('fill', '#3D5774');
+                    circle.setAttribute('r', '15');
+                    pill.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+                }
+            }
+        }
+
+        function renderHotspotCard(id) {
+            const data = L1_DATA[id];
+            const isSolved = !!state.l1Solved[id];
+            const container = document.getElementById('l1-card-content');
+
+            let optionsHtml = data.options.map((opt, idx) => {
+                let btnStyle = "border-slate-200 hover:border-primary bg-white text-slate-700";
+                if (isSolved && opt.correct) {
+                    btnStyle = "border-emerald-500 bg-emerald-50 text-emerald-900 font-medium";
+                }
+                return `
+                    <button onclick="answerHotspot(${id}, ${idx})" class="w-full text-left p-3.5 rounded-xl border-2 text-xs sm:text-sm transition-all-300 cursor-pointer ${btnStyle}">
+                        <div class="flex items-start gap-2.5">
+                            <span class="w-5 h-5 rounded-full border border-current flex items-center justify-center text-xs shrink-0 mt-0.5">
+                                ${isSolved && opt.correct ? '✓' : String.fromCharCode(65 + idx)}
+                            </span>
+                            <span>${opt.text}</span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            container.innerHTML = `
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-accent">${data.lines}</span>
+                        ${isSolved ? '<span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">✓ Erschlossen</span>' : '<span class="text-xs text-slate-400">Punkt ' + id + ' von 6</span>'}
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold text-primary mb-3">${data.title}</h3>
+                    
+                    <blockquote class="font-serif italic text-xs sm:text-sm text-slate-700 bg-bgLight border-l-4 border-secondary p-3.5 rounded-r-xl mb-4">
+                        ${data.quote}
+                    </blockquote>
+
+                    <p class="text-sm font-semibold text-slate-800 mb-3">${data.question}</p>
+
+                    <div class="space-y-2.5">
+                        ${optionsHtml}
+                    </div>
+
+                    <div id="l1-feedback-box" class="${isSolved ? '' : 'hidden'} mt-4 p-3.5 rounded-xl text-xs sm:text-sm ${isSolved ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : ''}">
+                        ${isSolved ? data.options.find(o => o.correct).feedback : ''}
+                    </div>
+                </div>
+            `;
+
+            // Nächster-Button anpassen, wenn alle 6 gelöst sind
+            const nextBtn = document.getElementById('l1-next-btn');
+            if (Object.keys(state.l1Solved).length === 6) {
+                nextBtn.textContent = "Weiter zu Station 2 →";
+                nextBtn.className = "text-xs sm:text-sm font-semibold bg-accent hover:bg-accentHover text-white px-4 py-2 rounded-xl shadow-sm transition-all-300";
+                nextBtn.onclick = () => switchLevel(2);
+            } else {
+                nextBtn.textContent = "Nächster Punkt →";
+                nextBtn.className = "text-xs sm:text-sm font-semibold bg-primary hover:bg-primaryDark text-white px-4 py-2 rounded-xl shadow-sm transition-all-300";
+                nextBtn.onclick = nextHotspot;
+            }
+        }
+
+        function answerHotspot(id, optionIdx) {
+            const opt = L1_DATA[id].options[optionIdx];
+            const fbBox = document.getElementById('l1-feedback-box');
+
+            if (opt.correct) {
+                state.l1Solved[id] = true;
+                updateGlobalProgress();
+                selectHotspot(id);
+                showToast("Sehr gut! Dieser Bereich der Höhle ist erschlossen.", "success");
+            } else {
+                fbBox.classList.remove('hidden');
+                fbBox.className = "mt-4 p-3.5 rounded-xl text-xs sm:text-sm bg-amber-50 text-amber-900 border border-amber-200";
+                fbBox.innerHTML = `<strong>Hinweis aus dem Text:</strong> ${opt.feedback}`;
+            }
+        }
+
+        function nextHotspot() {
+            const next = state.activeHotspot < 6 ? state.activeHotspot + 1 : 1;
+            selectHotspot(next);
+        }
+
+        function prevHotspot() {
+            const prev = state.activeHotspot > 1 ? state.activeHotspot - 1 : 6;
+            selectHotspot(prev);
+        }
+
+        /* -------------------------------------------------------------------------
+           6. LEVEL 2 LOGIK: SORTIERSPIEL & TEXTDETEKTIV
+        ------------------------------------------------------------------------- */
+        function renderLevel2Sortable() {
+            const list = document.getElementById('l2-sortable-list');
+            list.innerHTML = state.l2OrderItems.map((item, index) => `
+                <div class="flex items-center justify-between gap-2 p-3 rounded-xl border ${state.l2OrderSolved ? 'bg-emerald-50 border-emerald-300' : 'bg-bgLight border-slate-200'} transition-all-300">
+                    <div class="flex items-center gap-3">
+                        <span class="w-6 h-6 rounded-lg ${state.l2OrderSolved ? 'bg-emerald-600' : 'bg-primary'} text-white text-xs font-bold flex items-center justify-center shrink-0">
+                            ${index + 1}
+                        </span>
+                        <span class="text-xs sm:text-sm font-medium text-slate-800">${item.label}</span>
+                    </div>
+                    ${!state.l2OrderSolved ? `
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button onclick="moveL2Item(${index}, -1)" ${index === 0 ? 'disabled' : ''} class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-30 text-primary cursor-pointer" title="Nach oben">
+                            ▲
+                        </button>
+                        <button onclick="moveL2Item(${index}, 1)" ${index === state.l2OrderItems.length - 1 ? 'disabled' : ''} class="p-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 disabled:opacity-30 text-primary cursor-pointer" title="Nach unten">
+                            ▼
+                        </button>
+                    </div>
+                    ` : '<span class="text-emerald-700 font-bold text-sm">✓</span>'}
+                </div>
+            `).join('');
+        }
+
+        function moveL2Item(index, direction) {
+            const newIndex = index + direction;
+            if (newIndex < 0 || newIndex >= state.l2OrderItems.length) return;
+            const temp = state.l2OrderItems[index];
+            state.l2OrderItems[index] = state.l2OrderItems[newIndex];
+            state.l2OrderItems[newIndex] = temp;
+            renderLevel2Sortable();
+        }
+
+        function checkLevel2Order() {
+            const isAllCorrect = state.l2OrderItems.every((item, idx) => item.correctPos === idx);
+            const fb = document.getElementById('l2a-feedback');
+            fb.classList.remove('hidden');
+
+            if (isAllCorrect) {
+                state.l2OrderSolved = true;
+                fb.className = "mb-3 p-3.5 rounded-xl text-xs sm:text-sm bg-emerald-50 text-emerald-900 border border-emerald-200";
+                fb.innerHTML = "<strong>Ausgezeichnet!</strong> Sie haben die schrittweise Gewöhnung exakt nach dem Text (Z. 78–89) rekonstruiert: Vom schwächsten Abbild (Schatten) über Spiegelungen und reale Dinge bis hin zum Nachthimmel und schließlich zur Sonne selbst.";
+                document.getElementById('l2a-badge').textContent = "✓ Gelöst (+4)";
+                document.getElementById('l2a-badge').className = "text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800";
+                renderLevel2Sortable();
+                updateGlobalProgress();
+                showToast("Reihenfolge korrekt! +4 Erkenntnispunkte.", "success");
+            } else {
+                // Zähle wie viele bereits an richtiger Stelle stehen
+                const rightCount = state.l2OrderItems.filter((item, idx) => item.correctPos === idx).length;
+                fb.className = "mb-3 p-3.5 rounded-xl text-xs sm:text-sm bg-amber-50 text-amber-900 border border-amber-200";
+                fb.innerHTML = `<strong>Noch nicht ganz:</strong> Aktuell stehen <strong>${rightCount} von 5</strong> Stufen an der richtigen Position. Tipp: Lesen Sie im Originaltext noch einmal die Zeilen <strong>78 bis 89</strong> nach.`;
+            }
+        }
+
+        function resetLevel2Order() {
+            state.l2OrderSolved = false;
+            state.l2OrderItems.sort(() => Math.random() - 0.5);
+            document.getElementById('l2a-feedback').classList.add('hidden');
+            document.getElementById('l2a-badge').textContent = "Offen";
+            document.getElementById('l2a-badge').className = "text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600";
+            renderLevel2Sortable();
+            updateGlobalProgress();
+        }
+
+        function renderLevel2Quiz() {
+            ['q1', 'q2'].forEach(qKey => {
+                const container = document.getElementById(`l2-${qKey}-options`);
+                container.innerHTML = L2_QUIZ[qKey].map((opt, idx) => `
+                    <button onclick="answerL2Quiz('${qKey}', ${idx})" id="l2-${qKey}-btn-${idx}" class="w-full text-left p-2.5 rounded-lg border border-slate-200 bg-white hover:border-primary text-xs sm:text-sm text-slate-700 transition-all-300 cursor-pointer">
+                        ${opt.text}
+                    </button>
+                `).join('');
+            });
+        }
+
+        function answerL2Quiz(qKey, idx) {
+            const opt = L2_QUIZ[qKey][idx];
+            const fb = document.getElementById(`l2-${qKey}-fb`);
+            fb.classList.remove('hidden');
+
+            if (opt.correct) {
+                if (qKey === 'q1') state.l2Q1Solved = true;
+                if (qKey === 'q2') state.l2Q2Solved = true;
+
+                fb.className = "mt-2.5 text-xs p-2.5 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200";
+                fb.innerHTML = `<strong>✓ Richtig:</strong> ${opt.feedback}`;
+
+                // Buttons markieren
+                L2_QUIZ[qKey].forEach((o, i) => {
+                    const b = document.getElementById(`l2-${qKey}-btn-${i}`);
+                    if (o.correct) {
+                        b.className = "w-full text-left p-2.5 rounded-lg border-2 border-emerald-500 bg-emerald-50 text-xs sm:text-sm text-emerald-900 font-medium";
+                    }
+                });
+                updateGlobalProgress();
+                showToast("Textbeleg korrekt erkannt!", "success");
+            } else {
+                fb.className = "mt-2.5 text-xs p-2.5 rounded-lg bg-amber-50 text-amber-900 border border-amber-200";
+                fb.innerHTML = `<strong>Überprüfen Sie den Text:</strong> ${opt.feedback}`;
+            }
+        }
+
+        /* -------------------------------------------------------------------------
+           7. LEVEL 3 LOGIK: BILDEBENE <-> SACHEBENE ZUORDNUNG
+        ------------------------------------------------------------------------- */
+        // Mische Begriffe einmalig für den Pool
+        const SHUFFLED_CONCEPTS = [...L3_PAIRS].sort(() => Math.random() - 0.5);
+
+        function renderLevel3() {
+            const pool = document.getElementById('l3-concepts-pool');
+            const targets = document.getElementById('l3-targets-list');
+
+            // Pool links rendern
+            pool.innerHTML = SHUFFLED_CONCEPTS.map(item => {
+                const isAlreadyMatched = Object.values(state.l3Matches).includes(item.id);
+                const isSelected = state.l3SelectedConcept === item.id;
+
+                if (isAlreadyMatched) {
+                    return `
+                        <div class="p-3 rounded-xl border border-emerald-200 bg-emerald-50/70 text-emerald-800 opacity-75">
+                            <div class="text-xs font-bold flex items-center justify-between">
+                                <span>${item.conceptTitle}</span>
+                                <span>✓ Zugeordnet</span>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <button onclick="selectL3Concept('${item.id}')" class="w-full text-left p-3.5 rounded-xl border-2 transition-all-300 cursor-pointer ${isSelected ? 'border-accent bg-orange-50 shadow-sm' : 'border-slate-200 bg-bgLight hover:border-primary'}">
+                        <div class="text-xs sm:text-sm font-bold text-primary">${item.conceptTitle}</div>
+                        <div class="text-xs text-slate-600 mt-0.5">${item.conceptSub}</div>
+                    </button>
+                `;
+            }).join('');
+
+            // Zielkarten rechts rendern
+            targets.innerHTML = L3_PAIRS.map(pair => {
+                const matchedConceptId = state.l3Matches[pair.id];
+                const matchedObj = matchedConceptId ? L3_PAIRS.find(p => p.id === matchedConceptId) : null;
+
+                return `
+                    <div onclick="assignL3Target('${pair.id}')" class="p-4 rounded-xl border-2 transition-all-300 flex flex-col justify-between min-h-[125px] ${matchedObj ? 'border-emerald-500 bg-emerald-50/50' : (state.l3SelectedConcept ? 'border-dashed border-accent bg-orange-50/30 hover:bg-orange-50 cursor-pointer' : 'border-slate-200 bg-bgLight')}">
+                        <div>
+                            <div class="text-xs font-semibold text-secondary uppercase tracking-wider">Bildebene</div>
+                            <div class="text-sm font-bold text-primary mt-0.5">${pair.imageTitle}</div>
+                            <div class="text-xs text-slate-500 mt-0.5">${pair.imageSub}</div>
+                        </div>
+
+                        <div class="mt-3 pt-2.5 border-t border-slate-200/80">
+                            ${matchedObj ? `
+                                <div class="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+                                    <span>→</span>
+                                    <span>${matchedObj.conceptTitle}</span>
+                                </div>
+                            ` : `
+                                <div class="text-xs italic ${state.l3SelectedConcept ? 'text-accent font-semibold' : 'text-slate-400'}">
+                                    ${state.l3SelectedConcept ? 'Hier klicken zum Zuordnen' : 'Zuerst links Begriff wählen'}
+                                </div>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectL3Concept(conceptId) {
+            state.l3SelectedConcept = (state.l3SelectedConcept === conceptId) ? null : conceptId;
+            renderLevel3();
+        }
+
+        function assignL3Target(targetId) {
+            if (state.l3Matches[targetId]) return; // Bereits gelöst
+            if (!state.l3SelectedConcept) {
+                showToast("Bitte wählen Sie zuerst links einen philosophischen Begriff aus.", "info");
+                return;
+            }
+
+            if (state.l3SelectedConcept === targetId) {
+                state.l3Matches[targetId] = state.l3SelectedConcept;
+                state.l3SelectedConcept = null;
+                updateGlobalProgress();
+                renderLevel3();
+                showToast("Korrekte philosophische Übertragung!", "success");
+            } else {
+                const selectedObj = L3_PAIRS.find(p => p.id === state.l3SelectedConcept);
+                const targetObj = L3_PAIRS.find(p => p.id === targetId);
+                showToast(`Nicht ganz: „${selectedObj.conceptTitle}“ entspricht nicht „${targetObj.imageTitle}“. Nutzen Sie bei Bedarf die Textlupe.`, "error");
+            }
+        }
+
+        function toggleTextLupe() {
+            const box = document.getElementById('textlupe-box');
+            const btnText = document.getElementById('lupe-btn-text');
+            if (box.classList.contains('hidden')) {
+                box.classList.remove('hidden');
+                btnText.textContent = "Textlupe ausblenden";
+            } else {
+                box.classList.add('hidden');
+                btnText.textContent = "Textlupe (Hinweise einblenden)";
+            }
+        }
+
+        /* -------------------------------------------------------------------------
+           8. LEVEL 4 LOGIK: SZENARIEN & EIGENE REFLEXION
+        ------------------------------------------------------------------------- */
+        function renderLevel4() {
+            const container = document.getElementById('l4-scenarios-container');
+            container.innerHTML = L4_SCENARIOS.map(sc => {
+                const isSolved = !!state.l4Solved[sc.id];
+                return `
+                    <div class="p-4 rounded-xl border ${isSolved ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-200 bg-bgLight'}">
+                        <div class="text-xs font-bold text-accent uppercase tracking-wider mb-1">Situation ${sc.id}</div>
+                        <p class="text-xs sm:text-sm text-slate-700 mb-2.5">${sc.situation}</p>
+                        <p class="text-xs sm:text-sm font-bold text-primary mb-3">${sc.question}</p>
+
+                        <div class="space-y-2">
+                            ${sc.options.map((opt, idx) => `
+                                <button onclick="answerL4Scenario(${sc.id}, ${idx})" class="w-full text-left p-3 rounded-xl border text-xs sm:text-sm transition-all-300 cursor-pointer ${isSolved && opt.correct ? 'border-emerald-500 bg-emerald-50 text-emerald-900 font-medium' : 'border-slate-200 bg-white hover:border-primary text-slate-700'}">
+                                    ${isSolved && opt.correct ? '✓ ' : ''}${opt.text}
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <div id="l4-fb-${sc.id}" class="${isSolved ? '' : 'hidden'} mt-3 p-3 rounded-lg text-xs ${isSolved ? 'bg-emerald-100/80 text-emerald-900' : ''}">
+                            ${isSolved ? sc.options.find(o => o.correct).feedback : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function answerL4Scenario(scId, idx) {
+            const sc = L4_SCENARIOS.find(s => s.id === scId);
+            const opt = sc.options[idx];
+            const fb = document.getElementById(`l4-fb-${scId}`);
+
+            if (opt.correct) {
+                state.l4Solved[scId] = true;
+                updateGlobalProgress();
+                renderLevel4();
+                showToast(`Szene ${scId} erfolgreich analysiert!`, "success");
+            } else {
+                fb.classList.remove('hidden');
+                fb.className = "mt-3 p-3 rounded-lg text-xs bg-amber-50 text-amber-900 border border-amber-200";
+                fb.innerHTML = `<strong>Textcheck:</strong> ${opt.feedback}`;
+            }
+        }
+
+        function saveReflection() {
+            state.reflection = document.getElementById('student-reflection').value;
+        }
+
+        /* -------------------------------------------------------------------------
+           9. LEVEL 5: ERKENNTNIS-PASS AKTUALISIEREN & KOPIEREN
+        ------------------------------------------------------------------------- */
+        function updateCertificate() {
+            const l1Count = Object.keys(state.l1Solved).length;
+            const l2Count = (state.l2OrderSolved ? 4 : 0) + (state.l2Q1Solved ? 1 : 0) + (state.l2Q2Solved ? 1 : 0);
+            const l3Count = Object.keys(state.l3Matches).length;
+            const l4Count = Object.keys(state.l4Solved).length;
+            const total = l1Count + l2Count + l3Count + l4Count;
+
+            document.getElementById('cert-score').textContent = `${total} / 21 Erkenntnispunkte`;
+
+            // Liste 1: Architektur
+            const l1List = document.getElementById('cert-l1-list');
+            l1List.innerHTML = Object.keys(L1_DATA).map(k => `
+                <li>${L1_DATA[k].summaryText}</li>
+            `).join('');
+
+            // Liste 2: Stufen der Gewöhnung (in korrekter Reihenfolge)
+            const sortedL2 = [...state.l2OrderItems].sort((a, b) => a.correctPos - b.correctPos);
+            document.getElementById('cert-l2-list').innerHTML = sortedL2.map(item => `
+                <li>${item.label}</li>
+            `).join('');
+
+            // Grid 3: Deutungsmatrix
+            document.getElementById('cert-l3-grid').innerHTML = L3_PAIRS.map(p => `
+                <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                    <div class="font-semibold text-slate-600">${p.imageTitle}</div>
+                    <div class="text-primary font-bold mt-0.5">→ ${p.conceptTitle}</div>
+                </div>
+            `).join('');
+
+            // Eigene Reflexion
+            const reflEl = document.getElementById('cert-reflection-text');
+            if (state.reflection && state.reflection.trim().length > 0) {
+                reflEl.textContent = state.reflection.trim();
+                reflEl.classList.remove('italic', 'text-slate-400');
+            } else {
+                reflEl.textContent = "(Noch kein eigener Text in Station 4 eingetragen – Sie können diesen jederzeit in Station 4 ergänzen.)";
+                reflEl.classList.add('italic');
+            }
+        }
+
+        function copySummaryToClipboard() {
+            const sortedL2 = [...state.l2OrderItems].sort((a, b) => a.correctPos - b.correctPos);
+            const textOutput = [
+                "ERKENNTNIS-PASS: PLATONS HÖHLENGLEICHNIS (Politeia VII, 514a–517a)",
+                "===================================================================",
+                "",
+                "1. AUFBAU DER HÖHLE (Z. 1–39):",
+                ...Object.keys(L1_DATA).map(k => "- " + L1_DATA[k].summaryText),
+                "",
+                "2. STUFEN DER GEWÖHNUNG ANS LICHT (Z. 71–87):",
+                ...sortedL2.map((item, i) => `${i + 1}. ${item.label}`),
+                "",
+                "3. PHILOSOPHISCHE DEUTUNG (BILDEBENE -> SACHEBENE):",
+                ...L3_PAIRS.map(p => `- ${p.imageTitle} -> ${p.conceptTitle} (${p.conceptSub})`),
+                "",
+                "4. RÜCKKEHR IN DIE HÖHLE & EIGENES FAZIT (Z. 94–125):",
+                state.reflection.trim() ? state.reflection.trim() : "(Kein eigener Text eingetragen)"
+            ].join("\n");
+
+            const tempTextarea = document.createElement("textarea");
+            tempTextarea.value = textOutput;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            try {
+                document.execCommand("copy");
+                showToast("Ergebnisübersicht wurde in die Zwischenablage kopiert!", "success");
+            } catch (err) {
+                showToast("Kopieren fehlgeschlagen. Bitte nutzen Sie die Druckfunktion.", "error");
+            }
+            document.body.removeChild(tempTextarea);
+        }
+    </script>
+</body>
+</html>
